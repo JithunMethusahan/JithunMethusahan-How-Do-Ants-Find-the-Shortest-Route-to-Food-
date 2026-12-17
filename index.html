@@ -266,7 +266,7 @@ function draw() {
   ctx.fillText("ROCK", rock.x, 335);
 
   for (const ant of ants) {
-    drawImage("ant", ant.x, ant.y, 31, 31, ant.angle);
+    drawImage("ant", ant.x, ant.y, 31, 31, ant.angle + Math.PI);
     if (ant.carrying) {
       ctx.fillStyle = "#e84d38";
       ctx.beginPath();

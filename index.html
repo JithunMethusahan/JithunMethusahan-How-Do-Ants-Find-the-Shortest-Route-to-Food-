@@ -3,134 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="A simple interactive lesson about how ants use pheromone trails to find food and move around obstacles.">
+<meta name="description" content="Learn how ants use pheromone trails to find food with a simple interactive simulation.">
 <title>How Do Ants Find Food?</title>
 <style>
-  * { box-sizing: border-box; }
-  :root { color-scheme: light; }
-  body { margin: 0; background: #f7f5ef; color: #292820; font-family: Arial, sans-serif; }
-  main { width: min(1050px, 92%); margin: 42px auto 60px; }
-  header { margin-bottom: 24px; }
-  .eyebrow { color: #68764d; font-size: 12px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 10px; }
-  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 0 0 12px; }
-  header p { color: #69675f; line-height: 1.7; margin: 0; max-width: 720px; font-size: 16px; }
-  .panel, .lesson, .try-box { background: white; border: 1px solid #e7e2d8; border-radius: 14px; }
-  .panel { padding: 15px; box-shadow: 0 5px 20px #3028170a; }
-  canvas { display: block; width: 100%; height: auto; border-radius: 9px; background: #fff; }
-  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  button { border: 0; border-radius: 8px; padding: 10px 17px; background: #343b2c; color: white; font-size: 14px; cursor: pointer; }
-  button.secondary { background: #eeeae1; color: #343b2c; }
-  button:hover { opacity: .86; }
-  .speed, .toggle { display: flex; align-items: center; gap: 8px; color: #69675f; font-size: 14px; }
-  .speed { margin-left: auto; }
-  input { accent-color: #65734d; }
-  .stats { display: flex; flex-wrap: wrap; gap: 20px; padding: 14px 2px 2px; color: #69675f; font-size: 14px; }
-  .stats strong { color: #292820; }
-  .section-title { margin: 42px 0 8px; font-size: 27px; }
-  .section-intro { margin: 0 0 18px; color: #69675f; line-height: 1.7; max-width: 760px; }
-  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  .lesson { padding: 18px; display: flex; gap: 14px; align-items: flex-start; }
-  .lesson img { width: 76px; height: 76px; object-fit: contain; flex: 0 0 76px; }
-  .step-number { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; border-radius: 50%; background: #e9eddf; color: #52623b; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
-  h2 { font-size: 18px; margin: 0 0 8px; }
-  .lesson p, .explain p, .try-box p { color: #69675f; line-height: 1.7; font-size: 14px; margin: 0; }
-  .explain { margin-top: 14px; background: #edf0e7; border-radius: 12px; padding: 20px; }
-  .explain h2 { margin-bottom: 8px; }
-  .try-box { margin-top: 18px; padding: 20px; }
-  .try-box h2 { margin-bottom: 8px; }
-  .terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
-  .term { background: #fff; border: 1px solid #e7e2d8; border-radius: 11px; padding: 15px; }
-  .term strong { display: block; margin-bottom: 6px; font-size: 14px; }
-  .term p { color: #69675f; line-height: 1.6; font-size: 13px; margin: 0; }
-  .note { margin: 18px 2px; color: #77736a; font-size: 12px; line-height: 1.6; }
-  @media (max-width: 650px) {
-    main { margin: 26px auto 42px; }
-    .steps, .terms { grid-template-columns: 1fr; }
-    .lesson img { width: 62px; height: 62px; flex-basis: 62px; }
-    .speed { width: 100%; margin-left: 0; }
-  }
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:#f7f5ef;color:#292820;font-family:Arial,sans-serif;font-size:17px}
+main{width:min(1050px,92%);margin:42px auto 65px}
+header{margin-bottom:26px}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.12;margin:0 0 15px}
+header p,.section-intro{color:#625f57;line-height:1.8;margin:0;max-width:850px;font-size:18px}
+.section-title{margin:42px 0 10px;font-size:30px;line-height:1.2}
+.section-intro{margin-bottom:20px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.lesson,.panel,.try-box,.fact,.quiz{background:#fff;border:1px solid #e7e2d8;border-radius:14px}
+.lesson{padding:20px;display:flex;gap:16px;align-items:flex-start}
+.lesson img{width:82px;height:82px;object-fit:contain;flex:0 0 82px}
+.step-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#e9eddf;color:#52623b;font-size:15px;font-weight:bold;margin-bottom:9px}
+h2{font-size:21px;line-height:1.3;margin:0 0 9px}
+.lesson p,.explain p,.try-box p,.fact p,.quiz p{color:#625f57;line-height:1.8;font-size:16px;margin:0}
+.explain{margin-top:15px;background:#edf0e7;border-radius:12px;padding:22px}
+.explain h2{margin-bottom:9px}
+.panel{padding:16px;box-shadow:0 5px 20px #3028170a}
+canvas{display:block;width:100%;height:auto;border-radius:9px;background:#fff}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:11px;margin-top:15px}
+button{border:0;border-radius:8px;padding:11px 18px;background:#343b2c;color:white;font-size:15px;cursor:pointer}
+button.secondary{background:#eeeae1;color:#343b2c}
+button:hover{opacity:.86}
+button:disabled{opacity:.55;cursor:default}
+.speed,.toggle{display:flex;align-items:center;gap:9px;color:#625f57;font-size:15px}
+.speed{margin-left:auto}
+input{accent-color:#65734d}
+.stats{display:flex;flex-wrap:wrap;gap:22px;padding:16px 2px 2px;color:#625f57;font-size:15px}
+.stats strong{color:#292820}
+.live-box{margin-top:14px;background:#edf0e7;border-radius:11px;padding:17px 19px}
+.live-box h2{font-size:19px;margin-bottom:6px}
+.live-box p{font-size:16px;line-height:1.7;color:#625f57;margin:0}
+.terms,.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:16px}
+.term,.fact{padding:18px}
+.term{background:#fff;border:1px solid #e7e2d8;border-radius:11px}
+.term strong,.fact strong{display:block;font-size:17px;margin-bottom:7px}
+.term p{color:#625f57;line-height:1.7;font-size:15px;margin:0}
+.try-box,.quiz{padding:22px;margin-top:16px}
+.quiz-options{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.quiz-result{margin-top:13px;min-height:25px;color:#8a5734;font-size:16px;line-height:1.6}
+.quiz-result.correct{color:#42633c}
+.note{margin:20px 2px;color:#77736a;font-size:14px;line-height:1.7}
+@media(max-width:680px){main{margin:26px auto 45px}.steps,.terms,.facts{grid-template-columns:1fr}.lesson{padding:16px}.lesson img{width:65px;height:65px;flex-basis:65px}.speed{width:100%;margin-left:0}.section-title{font-size:26px}header p,.section-intro{font-size:16px}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <p class="eyebrow">A tiny science explorable</p>
-    <h1>How do ants find food?</h1>
-    <p>Ants are small, but they can work together to find food. They leave tiny chemical messages on the ground. These messages are called pheromones. Try the simulation and see how the trail changes.</p>
-  </header>
+<header>
+<h1>How do ants find food?</h1>
+<p>Ants are small, but they can work together to find food. They leave tiny chemical messages on the ground. These messages are called <strong>pheromones</strong>. Let's see how this clever teamwork works.</p>
+</header>
 
-  <div class="panel">
-    <canvas id="world" width="900" height="470" aria-label="A simulation of ants walking from their nest around a rock to food"></canvas>
-    <div class="controls">
-      <button id="startBtn">Pause</button>
-      <button class="secondary" id="resetBtn">Start again</button>
-      <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="2"></label>
-      <label class="toggle"><input id="showTrails" type="checkbox" checked> Show scent trails</label>
-    </div>
-    <div class="stats">
-      <span>Ants carrying food: <strong id="carrying">0</strong></span>
-      <span>Food trips: <strong id="trips">0</strong></span>
-      <span>Status: <strong id="status">Running</strong></span>
-    </div>
-  </div>
+<h2 class="section-title">First, understand the process</h2>
+<p class="section-intro">An ant does not need a map or a leader to tell it where to go. Ants use their senses and chemical messages to help each other find food. Here is the process, one step at a time.</p>
+<div class="steps">
+<section class="lesson"><img src="Untitled%20Design%20(9).png" alt="An ant"><div><span class="step-number">1</span><h2>Ants leave the nest</h2><p>Some ants walk away from their nest to search for food. At first, they may explore in different directions. They do not already know where the food is.</p></div></section>
+<section class="lesson"><img src="Untitled%20Design%20(11).png" alt="Food"><div><span class="step-number">2</span><h2>An ant finds food</h2><p>When an ant finds food, it takes a small piece and starts walking back to its nest. It needs to travel home safely.</p></div></section>
+<section class="lesson"><img src="Untitled%20Design%20(9).png" alt="An ant"><div><span class="step-number">3</span><h2>It leaves a smell behind</h2><p>While walking home, the ant leaves a tiny amount of a chemical on the ground. This chemical is called a pheromone. Other ants can detect it using their antennae.</p></div></section>
+<section class="lesson"><img src="Untitled%20Design%20(10).png" alt="An ant nest"><div><span class="step-number">4</span><h2>More ants follow the trail</h2><p>Other ants can sense the pheromone and may follow the same path. When they use it too, they add more pheromone. The trail can become stronger.</p></div></section>
+</div>
+<div class="explain"><h2>How can this help them find a shorter route?</h2><p>Imagine two paths to the same food. One path is short and the other is long. Ants using the short path can often finish a trip faster. They may return more often and leave pheromone more frequently. This can make the shorter path stronger, so more ants start using it. The group can find a useful route without one ant planning everything.</p></div>
 
-  <h2 class="section-title">What is happening here?</h2>
-  <p class="section-intro">Look at the nest, the food and the big rock in the middle. The ants need to travel around the rock. Watch carefully. The green dots are the scent trails left by ants carrying food home.</p>
+<h2 class="section-title">Now watch the ants</h2>
+<p class="section-intro">The nest is on the left, the food is on the right and the rock is in the middle. The ants must go around the rock. Watch the green dots to see where pheromone trails are being left.</p>
+<div class="panel">
+<canvas id="world" width="900" height="470" aria-label="A simulation of ants walking from their nest around a rock to food"></canvas>
+<div class="controls">
+<button id="startBtn">Pause</button><button class="secondary" id="resetBtn">Start again</button>
+<label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="2"></label>
+<label class="toggle"><input id="showTrails" type="checkbox" checked> Show scent trails</label>
+</div>
+<div class="stats"><span>Ants carrying food: <strong id="carrying">0</strong></span><span>Food trips: <strong id="trips">0</strong></span><span>Status: <strong id="status">Running</strong></span></div>
+<div class="live-box"><h2 id="liveStep">The ants are searching for food</h2><p id="liveDetail">Watch the ants move between the nest and the food.</p></div>
+</div>
 
-  <div class="steps">
-    <section class="lesson">
-      <img src="Untitled%20Design%20(9).png" alt="An ant">
-      <div><span class="step-number">1</span><h2>Ants go out to explore</h2><p>Some ants leave the nest to look for food. At first, they do not know where the food is. They explore different paths around the area.</p></div>
-    </section>
-    <section class="lesson">
-      <img src="Untitled%20Design%20(11).png" alt="Food">
-      <div><span class="step-number">2</span><h2>One ant finds food</h2><p>When an ant reaches the food, it picks up a tiny piece. Now it needs to find its way back to the nest.</p></div>
-    </section>
-    <section class="lesson">
-      <img src="Untitled%20Design%20(9).png" alt="An ant leaving a scent trail">
-      <div><span class="step-number">3</span><h2>It leaves a chemical trail</h2><p>As the ant walks home, it leaves a smell on the ground. This smell is called a pheromone. Other ants can sense it with their antennae.</p></div>
-    </section>
-    <section class="lesson">
-      <img src="Untitled%20Design%20(10).png" alt="The ant nest">
-      <div><span class="step-number">4</span><h2>Other ants follow the trail</h2><p>When more ants use the same path, more pheromone is added. That path becomes easier to detect, so more ants may follow it.</p></div>
-    </section>
-  </div>
+<h2 class="section-title">What is the rock doing?</h2>
+<p class="section-intro">The rock is an obstacle. An obstacle is something that blocks the way. Ants cannot walk through it, so they have to go around it. In this simulation, they can use a path above the rock or a path below it.</p>
+<div class="explain"><h2>Why might one side become busier?</h2><p>At first, ants choose between the two paths. If one path gets used more often, it can collect more pheromone. New ants are more likely to choose that stronger trail. This can make even more ants use the same side. In real life, the best route can depend on the shape of the area and where the food is.</p></div>
 
-  <div class="explain">
-    <h2>Why can a shorter path become stronger?</h2>
-    <p>Imagine two paths to the same food. One is short and one is long. Ants that use the short path can often return to the nest sooner. They can make more trips in the same amount of time, leaving pheromone on that path more often. Slowly, the short path can get a stronger trail. This is one way a group of ants can find an efficient route without one ant planning the whole journey.</p>
-  </div>
+<h2 class="section-title">Some cool ant facts</h2>
+<div class="facts">
+<div class="fact"><strong>Ants use their antennae</strong><p>Ants use their antennae to sense smells and touch things around them. Their antennae help them notice chemical trails.</p></div>
+<div class="fact"><strong>A trail can fade</strong><p>Pheromones do not stay on the ground forever. They slowly disappear. If ants stop using a path, its trail becomes weaker.</p></div>
+<div class="fact"><strong>Many ants work together</strong><p>A colony can have many ants doing different jobs. Together, their small actions can help the whole colony find food.</p></div>
+</div>
 
-  <h2 class="section-title">What about the rock?</h2>
-  <p class="section-intro">The rock blocks the direct path. The ants in this model can go around the top or the bottom. When a route gets a stronger scent trail, new ants are more likely to choose it. They do not walk through the rock.</p>
-  <div class="lesson">
-    <img src="Untitled%20Design%20(12).png" alt="A rock blocking the path">
-    <div><h2>An obstacle changes the route</h2><p>Ants cannot walk through a solid obstacle. They need to go around it. In this simulation, they use one of two clear paths around the rock. This makes it easier to see how a trail can become stronger over time.</p></div>
-  </div>
+<h2 class="section-title">Quick quiz</h2>
+<div class="quiz">
+<h2>What is the chemical trail left by ants called?</h2>
+<p>Choose one answer.</p>
+<div class="quiz-options">
+<button class="secondary" data-answer="sound">A sound wave</button>
+<button class="secondary" data-answer="pheromone">A pheromone</button>
+<button class="secondary" data-answer="shadow">A shadow</button>
+</div>
+<div id="quizResult" class="quiz-result" aria-live="polite"></div>
+<button id="tryAgainQuiz" class="secondary">Try again</button>
+</div>
 
-  <h2 class="section-title">The trail does not last forever</h2>
-  <p class="section-intro">Pheromones slowly fade away. If ants stop using a path, its scent becomes weaker. This is useful because old paths do not stay strong forever. The colony can respond when the best route changes.</p>
-
-  <h2 class="section-title">Try it yourself</h2>
-  <div class="try-box">
-    <h2>Can you spot the stronger route?</h2>
-    <p>1. Press Start again to restart the ants.<br>2. Watch the green dots around the rock.<br>3. Wait for ants to bring food back to the nest.<br>4. See whether more ants start using the top path or the bottom path.<br>5. Turn off “Show scent trails” and see if it is harder to understand where ants are going.</p>
-  </div>
-
-  <h2 class="section-title">A few science words</h2>
-  <div class="terms">
-    <div class="term"><strong>Pheromone</strong><p>A chemical smell that an ant leaves for other ants to sense.</p></div>
-    <div class="term"><strong>Trail</strong><p>A path marked with pheromones that can guide other ants.</p></div>
-    <div class="term"><strong>Evaporation</strong><p>When the pheromone slowly disappears from the ground.</p></div>
-  </div>
-
-  <div class="explain">
-    <h2>Do ants always find the perfect shortest path?</h2>
-    <p>No. Ants can often find a shorter or more useful route, but they do not always find the absolute shortest one. Their path depends on many things, such as obstacles, the number of ants and how quickly the pheromone fades.</p>
-  </div>
-  <p class="note">This is a simple model to help explain the idea. Real ants use smell and other senses, and their behaviour is more complicated than this simulation.</p>
+<h2 class="section-title">Three science words to remember</h2>
+<div class="terms">
+<div class="term"><strong>Pheromone</strong><p>A chemical message that an ant leaves for other ants to sense.</p></div>
+<div class="term"><strong>Trail</strong><p>A path that ants can follow by sensing pheromones on the ground.</p></div>
+<div class="term"><strong>Evaporation</strong><p>The process that makes a pheromone trail slowly disappear into the air.</p></div>
+</div>
+<div class="explain"><h2>Do ants always find the perfect shortest path?</h2><p>No. Ants can often find a shorter or more useful route, but they do not always find the absolute shortest one. Their paths can be affected by obstacles, the number of ants, the food location and how quickly pheromones fade.</p></div>
+<p class="note">This is a simple computer model that helps explain one idea about ant behaviour. Real ants use more senses and their behaviour is more complicated than this simulation.</p>
 </main>
-
 <script>
 const canvas = document.getElementById("world");
 const ctx = canvas.getContext("2d");
@@ -320,8 +304,19 @@ function draw() {
   }
 }
 function updateStats() {
-  document.getElementById("carrying").textContent = ants.filter(ant => ant.carrying).length;
+  const carrying = ants.filter(ant => ant.carrying).length;
+  const searching = ants.filter(ant => !ant.carrying).length;
+  document.getElementById("carrying").textContent = carrying;
   document.getElementById("trips").textContent = trips;
+  const title = document.getElementById("liveStep");
+  const detail = document.getElementById("liveDetail");
+  if (carrying > 0) {
+    title.textContent = "Some ants are bringing food home";
+    detail.textContent = carrying + " ants are carrying food back to the nest. They leave pheromone along their way. " + searching + " ants are still looking for food.";
+  } else {
+    title.textContent = "The ants are searching for food";
+    detail.textContent = "The ants are following their paths from the nest towards the food. When an ant finds food, it will turn around and carry it home.";
+  }
 }
 function frame(time) {
   const dt = Math.min(2, (time - (lastTime || time)) / 16.67);
@@ -352,6 +347,23 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 });
 freshWorld();
 requestAnimationFrame(frame);
+
+document.querySelectorAll("[data-answer]").forEach(button => {
+  button.addEventListener("click", () => {
+    const result = document.getElementById("quizResult");
+    const correct = button.dataset.answer === "pheromone";
+    result.textContent = correct
+      ? "Correct! Pheromones are chemical messages that ants leave for other ants."
+      : "Not quite. Think about the chemical smell that ants leave on the ground.";
+    result.className = correct ? "quiz-result correct" : "quiz-result";
+    document.querySelectorAll("[data-answer]").forEach(item => item.disabled = true);
+  });
+});
+document.getElementById("tryAgainQuiz").addEventListener("click", () => {
+  document.getElementById("quizResult").textContent = "";
+  document.getElementById("quizResult").className = "quiz-result";
+  document.querySelectorAll("[data-answer]").forEach(item => item.disabled = false);
+});
 </script>
 </body>
 </html>

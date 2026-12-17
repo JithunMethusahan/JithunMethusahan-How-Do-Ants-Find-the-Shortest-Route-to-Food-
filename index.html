@@ -3,68 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A simple interactive lesson about how ants use pheromone trails to find food and move around obstacles.">
 <title>How Do Ants Find Food?</title>
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: #f7f5ef;
-    color: #292820;
-    font-family: Arial, sans-serif;
-  }
-  main { width: min(1000px, 92%); margin: 42px auto; }
-  header { margin-bottom: 22px; }
-  h1 { font-size: clamp(28px, 5vw, 42px); margin: 0 0 10px; }
-  header p { color: #69675f; line-height: 1.6; margin: 0; max-width: 650px; }
-  .panel {
-    background: white;
-    border: 1px solid #e7e2d8;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 5px 20px #3028170a;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 9px;
-    background: #fff;
-  }
-  .controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 14px;
-  }
-  button {
-    border: 0;
-    border-radius: 8px;
-    padding: 10px 17px;
-    background: #343b2c;
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-  }
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f7f5ef; color: #292820; font-family: Arial, sans-serif; }
+  main { width: min(1050px, 92%); margin: 42px auto 60px; }
+  header { margin-bottom: 24px; }
+  .eyebrow { color: #68764d; font-size: 12px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 0 0 12px; }
+  header p { color: #69675f; line-height: 1.7; margin: 0; max-width: 720px; font-size: 16px; }
+  .panel, .lesson, .try-box { background: white; border: 1px solid #e7e2d8; border-radius: 14px; }
+  .panel { padding: 15px; box-shadow: 0 5px 20px #3028170a; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 9px; background: #fff; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button { border: 0; border-radius: 8px; padding: 10px 17px; background: #343b2c; color: white; font-size: 14px; cursor: pointer; }
   button.secondary { background: #eeeae1; color: #343b2c; }
   button:hover { opacity: .86; }
-  .speed { display: flex; align-items: center; gap: 9px; margin-left: auto; color: #69675f; font-size: 14px; }
+  .speed, .toggle { display: flex; align-items: center; gap: 8px; color: #69675f; font-size: 14px; }
+  .speed { margin-left: auto; }
   input { accent-color: #65734d; }
-  .stats { display: flex; flex-wrap: wrap; gap: 22px; padding: 14px 2px 2px; color: #69675f; font-size: 14px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 20px; padding: 14px 2px 2px; color: #69675f; font-size: 14px; }
   .stats strong { color: #292820; }
-  .info {
-    margin-top: 18px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-  .info section { background: #fff; border: 1px solid #e7e2d8; border-radius: 12px; padding: 17px; }
-  h2 { font-size: 17px; margin: 0 0 8px; }
-  .info p { color: #69675f; line-height: 1.6; font-size: 14px; margin: 0; }
-  .note { margin: 17px 2px; color: #77736a; font-size: 12px; line-height: 1.5; }
-  @media (max-width: 600px) {
-    main { margin: 25px auto; }
-    .info { grid-template-columns: 1fr; }
+  .section-title { margin: 42px 0 8px; font-size: 27px; }
+  .section-intro { margin: 0 0 18px; color: #69675f; line-height: 1.7; max-width: 760px; }
+  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .lesson { padding: 18px; display: flex; gap: 14px; align-items: flex-start; }
+  .lesson img { width: 76px; height: 76px; object-fit: contain; flex: 0 0 76px; }
+  .step-number { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; border-radius: 50%; background: #e9eddf; color: #52623b; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .lesson p, .explain p, .try-box p { color: #69675f; line-height: 1.7; font-size: 14px; margin: 0; }
+  .explain { margin-top: 14px; background: #edf0e7; border-radius: 12px; padding: 20px; }
+  .explain h2 { margin-bottom: 8px; }
+  .try-box { margin-top: 18px; padding: 20px; }
+  .try-box h2 { margin-bottom: 8px; }
+  .terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .term { background: #fff; border: 1px solid #e7e2d8; border-radius: 11px; padding: 15px; }
+  .term strong { display: block; margin-bottom: 6px; font-size: 14px; }
+  .term p { color: #69675f; line-height: 1.6; font-size: 13px; margin: 0; }
+  .note { margin: 18px 2px; color: #77736a; font-size: 12px; line-height: 1.6; }
+  @media (max-width: 650px) {
+    main { margin: 26px auto 42px; }
+    .steps, .terms { grid-template-columns: 1fr; }
+    .lesson img { width: 62px; height: 62px; flex-basis: 62px; }
     .speed { width: 100%; margin-left: 0; }
   }
 </style>
@@ -72,16 +54,18 @@
 <body>
 <main>
   <header>
+    <p class="eyebrow">A tiny science explorable</p>
     <h1>How do ants find food?</h1>
-    <p>Watch how ants use pheromones to find food and build a useful route back to their nest.</p>
+    <p>Ants are small, but they can work together to find food. They leave tiny chemical messages on the ground. These messages are called pheromones. Try the simulation and see how the trail changes.</p>
   </header>
 
   <div class="panel">
-    <canvas id="world" width="900" height="470" aria-label="Ant route simulation"></canvas>
+    <canvas id="world" width="900" height="470" aria-label="A simulation of ants walking from their nest around a rock to food"></canvas>
     <div class="controls">
       <button id="startBtn">Pause</button>
-      <button class="secondary" id="resetBtn">Reset</button>
+      <button class="secondary" id="resetBtn">Start again</button>
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="2"></label>
+      <label class="toggle"><input id="showTrails" type="checkbox" checked> Show scent trails</label>
     </div>
     <div class="stats">
       <span>Ants carrying food: <strong id="carrying">0</strong></span>
@@ -90,17 +74,61 @@
     </div>
   </div>
 
-  <div class="info">
-    <section>
-      <h2>What is happening?</h2>
-      <p>Ants walk around and search for food. When an ant finds food, it takes some back to the nest and leaves a pheromone trail.</p>
+  <h2 class="section-title">What is happening here?</h2>
+  <p class="section-intro">Look at the nest, the food and the big rock in the middle. The ants need to travel around the rock. Watch carefully. The green dots are the scent trails left by ants carrying food home.</p>
+
+  <div class="steps">
+    <section class="lesson">
+      <img src="Untitled%20Design%20(9).png" alt="An ant">
+      <div><span class="step-number">1</span><h2>Ants go out to explore</h2><p>Some ants leave the nest to look for food. At first, they do not know where the food is. They explore different paths around the area.</p></div>
     </section>
-    <section>
-      <h2>Why do other ants follow?</h2>
-      <p>Other ants can sense the trail. Stronger trails are easier to follow. Pheromones slowly disappear, so useful routes need ants to keep using them.</p>
+    <section class="lesson">
+      <img src="Untitled%20Design%20(11).png" alt="Food">
+      <div><span class="step-number">2</span><h2>One ant finds food</h2><p>When an ant reaches the food, it picks up a tiny piece. Now it needs to find its way back to the nest.</p></div>
+    </section>
+    <section class="lesson">
+      <img src="Untitled%20Design%20(9).png" alt="An ant leaving a scent trail">
+      <div><span class="step-number">3</span><h2>It leaves a chemical trail</h2><p>As the ant walks home, it leaves a smell on the ground. This smell is called a pheromone. Other ants can sense it with their antennae.</p></div>
+    </section>
+    <section class="lesson">
+      <img src="Untitled%20Design%20(10).png" alt="The ant nest">
+      <div><span class="step-number">4</span><h2>Other ants follow the trail</h2><p>When more ants use the same path, more pheromone is added. That path becomes easier to detect, so more ants may follow it.</p></div>
     </section>
   </div>
-  <p class="note">Try watching the trails for a while. The ants may start using a more efficient route, but they do not always find the perfect shortest route.</p>
+
+  <div class="explain">
+    <h2>Why can a shorter path become stronger?</h2>
+    <p>Imagine two paths to the same food. One is short and one is long. Ants that use the short path can often return to the nest sooner. They can make more trips in the same amount of time, leaving pheromone on that path more often. Slowly, the short path can get a stronger trail. This is one way a group of ants can find an efficient route without one ant planning the whole journey.</p>
+  </div>
+
+  <h2 class="section-title">What about the rock?</h2>
+  <p class="section-intro">The rock blocks the direct path. The ants in this model can go around the top or the bottom. When a route gets a stronger scent trail, new ants are more likely to choose it. They do not walk through the rock.</p>
+  <div class="lesson">
+    <img src="Untitled%20Design%20(12).png" alt="A rock blocking the path">
+    <div><h2>An obstacle changes the route</h2><p>Ants cannot walk through a solid obstacle. They need to go around it. In this simulation, they use one of two clear paths around the rock. This makes it easier to see how a trail can become stronger over time.</p></div>
+  </div>
+
+  <h2 class="section-title">The trail does not last forever</h2>
+  <p class="section-intro">Pheromones slowly fade away. If ants stop using a path, its scent becomes weaker. This is useful because old paths do not stay strong forever. The colony can respond when the best route changes.</p>
+
+  <h2 class="section-title">Try it yourself</h2>
+  <div class="try-box">
+    <h2>Can you spot the stronger route?</h2>
+    <p>1. Press Start again to restart the ants.<br>2. Watch the green dots around the rock.<br>3. Wait for ants to bring food back to the nest.<br>4. See whether more ants start using the top path or the bottom path.<br>5. Turn off “Show scent trails” and see if it is harder to understand where ants are going.</p>
+  </div>
+
+  <h2 class="section-title">A few science words</h2>
+  <div class="terms">
+    <div class="term"><strong>Pheromone</strong><p>A chemical smell that an ant leaves for other ants to sense.</p></div>
+    <div class="term"><strong>Trail</strong><p>A path marked with pheromones that can guide other ants.</p></div>
+    <div class="term"><strong>Evaporation</strong><p>When the pheromone slowly disappears from the ground.</p></div>
+  </div>
+
+  <div class="explain">
+    <h2>Do ants always find the perfect shortest path?</h2>
+    <p>No. Ants can often find a shorter or more useful route, but they do not always find the absolute shortest one. Their path depends on many things, such as obstacles, the number of ants and how quickly the pheromone fades.</p>
+  </div>
+  <p class="note">This is a simple model to help explain the idea. Real ants use smell and other senses, and their behaviour is more complicated than this simulation.</p>
 </main>
 
 <script>
@@ -109,14 +137,14 @@ const ctx = canvas.getContext("2d");
 const W = canvas.width;
 const H = canvas.height;
 
-const files = {
+const pictures = {};
+const assets = {
   ant: "Untitled%20Design%20(9).png",
   nest: "Untitled%20Design%20(10).png",
   food: "Untitled%20Design%20(11).png",
   rock: "Untitled%20Design%20(12).png"
 };
-const pictures = {};
-for (const [name, src] of Object.entries(files)) {
+for (const [name, src] of Object.entries(assets)) {
   pictures[name] = new Image();
   pictures[name].src = src;
 }
@@ -124,6 +152,8 @@ for (const [name, src] of Object.entries(files)) {
 const nest = { x: 105, y: 235 };
 const food = { x: 790, y: 235 };
 const rock = { x: 465, y: 235 };
+const laneTop = 120;
+const laneBottom = 350;
 const gridSize = 10;
 const cols = Math.ceil(W / gridSize);
 const rows = Math.ceil(H / gridSize);
@@ -134,24 +164,16 @@ let trips = 0;
 let lastTime = 0;
 let spawnTimer = 0;
 
-function freshWorld() {
-  scent = new Float32Array(cols * rows);
-  ants = [];
-  trips = 0;
-  spawnTimer = 0;
-  for (let i = 0; i < 12; i++) makeAnt();
-  updateStats();
+function laneStrength(y) {
+  let total = 0;
+  for (let x = 150; x < 770; x += 20) total += scent[gridIndex(x, y)];
+  return total;
 }
-function makeAnt() {
-  ants.push({
-    x: nest.x + 35 + Math.random() * 12,
-    y: nest.y + (Math.random() - .5) * 38,
-    angle: 0,
-    home: false,
-    carrying: false,
-    age: 0,
-    wobble: Math.random() * 10
-  });
+function chooseLane() {
+  const top = laneStrength(laneTop);
+  const bottom = laneStrength(laneBottom);
+  if (top + bottom < 0.08) return Math.random() < 0.5 ? laneTop : laneBottom;
+  return Math.random() * (top + bottom) < top ? laneTop : laneBottom;
 }
 function gridIndex(x, y) {
   const gx = Math.max(0, Math.min(cols - 1, Math.floor(x / gridSize)));
@@ -159,70 +181,92 @@ function gridIndex(x, y) {
   return gy * cols + gx;
 }
 function addScent(x, y, amount) {
-  scent[gridIndex(x, y)] = Math.min(1, scent[gridIndex(x, y)] + amount);
+  const index = gridIndex(x, y);
+  scent[index] = Math.min(1, scent[index] + amount);
 }
-function getScent(x, y) {
-  return scent[gridIndex(x, y)];
+function makePath(lane, returning) {
+  if (returning) {
+    return [
+      { x: 620, y: lane },
+      { x: 320, y: lane },
+      { x: nest.x + 30, y: nest.y }
+    ];
+  }
+  return [
+    { x: 320, y: lane },
+    { x: 620, y: lane },
+    { x: food.x - 35, y: food.y }
+  ];
 }
-function nearRock(x, y) {
-  const dx = (x - rock.x) / 73;
-  const dy = (y - rock.y) / 65;
-  return dx * dx + dy * dy < 1;
+function makeAnt() {
+  const lane = chooseLane();
+  ants.push({
+    x: nest.x + 32 + Math.random() * 10,
+    y: nest.y + (Math.random() - 0.5) * 20,
+    angle: 0,
+    lane: lane,
+    state: "search",
+    carrying: false,
+    path: makePath(lane, false),
+    targetIndex: 0
+  });
+}
+function freshWorld() {
+  scent = new Float32Array(cols * rows);
+  ants = [];
+  trips = 0;
+  spawnTimer = 0;
+  for (let i = 0; i < 10; i++) makeAnt();
+  updateStats();
 }
 function moveAnt(ant, dt) {
-  ant.age += dt;
-  const targetX = ant.home ? nest.x + 20 : food.x - 28;
-  const targetY = ant.home ? nest.y : food.y;
-  const desired = Math.atan2(targetY - ant.y, targetX - ant.x);
+  const target = ant.path[ant.targetIndex];
+  if (!target) return;
 
-  let follow = 0;
-  if (!ant.home) {
-    const a = getScent(ant.x + Math.cos(ant.angle + .55) * 18, ant.y + Math.sin(ant.angle + .55) * 18);
-    const b = getScent(ant.x + Math.cos(ant.angle - .55) * 18, ant.y + Math.sin(ant.angle - .55) * 18);
-    follow = (a - b) * 2.2;
-  }
-  let turn = Math.atan2(Math.sin(desired - ant.angle), Math.cos(desired - ant.angle));
-  ant.angle += Math.max(-.055, Math.min(.055, turn * .045 + follow + (Math.random() - .5) * .035));
+  const dx = target.x - ant.x;
+  const dy = target.y - ant.y;
+  const distance = Math.hypot(dx, dy);
+  const speed = 1.15 + Number(document.getElementById("speed").value) * 0.42;
+  ant.angle = Math.atan2(dy, dx);
 
-  const speed = 0.9 + Number(document.getElementById("speed").value) * .38;
-  const nx = ant.x + Math.cos(ant.angle) * speed * dt;
-  const ny = ant.y + Math.sin(ant.angle) * speed * dt;
+  if (ant.state === "return") addScent(ant.x, ant.y, 0.018);
 
-  if (nearRock(nx, ny)) {
-    ant.angle += (Math.random() > .5 ? 1 : -1) * .14;
-  } else {
-    ant.x = Math.max(12, Math.min(W - 12, nx));
-    ant.y = Math.max(12, Math.min(H - 12, ny));
+  if (distance < speed * dt + 5) {
+    ant.x = target.x;
+    ant.y = target.y;
+    ant.targetIndex++;
+    if (ant.targetIndex >= ant.path.length) {
+      if (ant.state === "search") {
+        ant.state = "return";
+        ant.carrying = true;
+        ant.path = makePath(ant.lane, true);
+        ant.targetIndex = 0;
+      } else {
+        trips++;
+        ant.state = "search";
+        ant.carrying = false;
+        ant.x = nest.x + 32;
+        ant.y = nest.y + (Math.random() - 0.5) * 20;
+        ant.lane = chooseLane();
+        ant.path = makePath(ant.lane, false);
+        ant.targetIndex = 0;
+        updateStats();
+      }
+    }
+    return;
   }
 
-  if (ant.home) addScent(ant.x, ant.y, .012);
-  if (!ant.home && Math.hypot(ant.x - food.x, ant.y - food.y) < 48) {
-    ant.home = true;
-    ant.carrying = true;
-    ant.angle += Math.PI;
-  }
-  if (ant.home && Math.hypot(ant.x - nest.x, ant.y - nest.y) < 48) {
-    trips++;
-    ant.home = false;
-    ant.carrying = false;
-    ant.x = nest.x + 34;
-    ant.y = nest.y + (Math.random() - .5) * 42;
-    ant.angle = (Math.random() - .5) * .35;
-    updateStats();
-  }
-  if (ant.age > 1600) {
-    ant.x = nest.x + 35;
-    ant.y = nest.y + (Math.random() - .5) * 35;
-    ant.home = false;
-    ant.age = 0;
-  }
+  const wobble = Math.sin(performance.now() / 180 + ant.x * 0.03) * 0.012;
+  const angle = ant.angle + wobble;
+  ant.x += Math.cos(angle) * speed * dt;
+  ant.y += Math.sin(angle) * speed * dt;
 }
 function drawImage(name, x, y, width, height, angle) {
   const img = pictures[name];
   if (!img || !img.complete || !img.naturalWidth) return;
   ctx.save();
   ctx.translate(x, y);
-  if (angle !== undefined) ctx.rotate(angle);
+  if (angle !== undefined) ctx.rotate(angle + Math.PI);
   ctx.drawImage(img, -width / 2, -height / 2, width, height);
   ctx.restore();
 }
@@ -231,7 +275,6 @@ function draw() {
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, W, H);
 
-  // Soft ground marks
   ctx.fillStyle = "#f4f0e7";
   for (let i = 0; i < 35; i++) {
     const x = (i * 137) % W;
@@ -241,15 +284,16 @@ function draw() {
     ctx.fill();
   }
 
-  // Fading pheromone marks
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const value = scent[y * cols + x];
-      if (value > .025) {
-        ctx.fillStyle = "rgba(105, 133, 76, " + Math.min(.42, value * .55) + ")";
-        ctx.beginPath();
-        ctx.arc(x * gridSize + 5, y * gridSize + 5, 2.4, 0, Math.PI * 2);
-        ctx.fill();
+  if (document.getElementById("showTrails").checked) {
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const value = scent[y * cols + x];
+        if (value > 0.025) {
+          ctx.fillStyle = "rgba(105, 133, 76, " + Math.min(0.48, value * 0.65) + ")";
+          ctx.beginPath();
+          ctx.arc(x * gridSize + 5, y * gridSize + 5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
   }
@@ -266,26 +310,26 @@ function draw() {
   ctx.fillText("ROCK", rock.x, 335);
 
   for (const ant of ants) {
-    drawImage("ant", ant.x, ant.y, 31, 31, ant.angle + Math.PI);
+    drawImage("ant", ant.x, ant.y, 31, 31, ant.angle);
     if (ant.carrying) {
       ctx.fillStyle = "#e84d38";
       ctx.beginPath();
-      ctx.arc(ant.x + 8, ant.y - 7, 3.5, 0, Math.PI * 2);
+      ctx.arc(ant.x + Math.cos(ant.angle) * 11, ant.y + Math.sin(ant.angle) * 11 - 5, 4, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 }
 function updateStats() {
-  document.getElementById("carrying").textContent = ants.filter(a => a.carrying).length;
+  document.getElementById("carrying").textContent = ants.filter(ant => ant.carrying).length;
   document.getElementById("trips").textContent = trips;
 }
 function frame(time) {
   const dt = Math.min(2, (time - (lastTime || time)) / 16.67);
   lastTime = time;
   if (running) {
-    for (let i = 0; i < scent.length; i++) scent[i] *= Math.pow(.997, dt);
+    for (let i = 0; i < scent.length; i++) scent[i] *= Math.pow(0.9985, dt);
     spawnTimer += dt;
-    if (spawnTimer > 85 && ants.length < 24) {
+    if (spawnTimer > 95 && ants.length < 22) {
       makeAnt();
       spawnTimer = 0;
     }

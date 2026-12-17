@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Do Ants Find Food?</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f7f5ef;
+    color: #292820;
+    font-family: Arial, sans-serif;
+  }
+  main { width: min(1000px, 92%); margin: 42px auto; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: clamp(28px, 5vw, 42px); margin: 0 0 10px; }
+  header p { color: #69675f; line-height: 1.6; margin: 0; max-width: 650px; }
+  .panel {
+    background: white;
+    border: 1px solid #e7e2d8;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 5px 20px #3028170a;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 9px;
+    background: #fff;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 17px;
+    background: #343b2c;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button.secondary { background: #eeeae1; color: #343b2c; }
+  button:hover { opacity: .86; }
+  .speed { display: flex; align-items: center; gap: 9px; margin-left: auto; color: #69675f; font-size: 14px; }
+  input { accent-color: #65734d; }
+  .stats { display: flex; flex-wrap: wrap; gap: 22px; padding: 14px 2px 2px; color: #69675f; font-size: 14px; }
+  .stats strong { color: #292820; }
+  .info {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .info section { background: #fff; border: 1px solid #e7e2d8; border-radius: 12px; padding: 17px; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  .info p { color: #69675f; line-height: 1.6; font-size: 14px; margin: 0; }
+  .note { margin: 17px 2px; color: #77736a; font-size: 12px; line-height: 1.5; }
+  @media (max-width: 600px) {
+    main { margin: 25px auto; }
+    .info { grid-template-columns: 1fr; }
+    .speed { width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>How do ants find food?</h1>
+    <p>Watch how ants use pheromones to find food and build a useful route back to their nest.</p>
+  </header>
+
+  <div class="panel">
+    <canvas id="world" width="900" height="470" aria-label="Ant route simulation"></canvas>
+    <div class="controls">
+      <button id="startBtn">Pause</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="2"></label>
+    </div>
+    <div class="stats">
+      <span>Ants carrying food: <strong id="carrying">0</strong></span>
+      <span>Food trips: <strong id="trips">0</strong></span>
+      <span>Status: <strong id="status">Running</strong></span>
+    </div>
+  </div>
+
+  <div class="info">
+    <section>
+      <h2>What is happening?</h2>
+      <p>Ants walk around and search for food. When an ant finds food, it takes some back to the nest and leaves a pheromone trail.</p>
+    </section>
+    <section>
+      <h2>Why do other ants follow?</h2>
+      <p>Other ants can sense the trail. Stronger trails are easier to follow. Pheromones slowly disappear, so useful routes need ants to keep using them.</p>
+    </section>
+  </div>
+  <p class="note">Try watching the trails for a while. The ants may start using a more efficient route, but they do not always find the perfect shortest route.</p>
+</main>
+
+<script>
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+const W = canvas.width;
+const H = canvas.height;
+
+const files = {
+  ant: "Untitled%20Design%20(9).png",
+  nest: "Untitled%20Design%20(10).png",
+  food: "Untitled%20Design%20(11).png",
+  rock: "Untitled%20Design%20(12).png"
+};
+const pictures = {};
+for (const [name, src] of Object.entries(files)) {
+  pictures[name] = new Image();
+  pictures[name].src = src;
+}
+
+const nest = { x: 105, y: 235 };
+const food = { x: 790, y: 235 };
+const rock = { x: 465, y: 235 };
+const gridSize = 10;
+const cols = Math.ceil(W / gridSize);
+const rows = Math.ceil(H / gridSize);
+let scent;
+let ants;
+let running = true;
+let trips = 0;
+let lastTime = 0;
+let spawnTimer = 0;
+
+function freshWorld() {
+  scent = new Float32Array(cols * rows);
+  ants = [];
+  trips = 0;
+  spawnTimer = 0;
+  for (let i = 0; i < 12; i++) makeAnt();
+  updateStats();
+}
+function makeAnt() {
+  ants.push({
+    x: nest.x + 35 + Math.random() * 12,
+    y: nest.y + (Math.random() - .5) * 38,
+    angle: 0,
+    home: false,
+    carrying: false,
+    age: 0,
+    wobble: Math.random() * 10
+  });
+}
+function gridIndex(x, y) {
+  const gx = Math.max(0, Math.min(cols - 1, Math.floor(x / gridSize)));
+  const gy = Math.max(0, Math.min(rows - 1, Math.floor(y / gridSize)));
+  return gy * cols + gx;
+}
+function addScent(x, y, amount) {
+  scent[gridIndex(x, y)] = Math.min(1, scent[gridIndex(x, y)] + amount);
+}
+function getScent(x, y) {
+  return scent[gridIndex(x, y)];
+}
+function nearRock(x, y) {
+  const dx = (x - rock.x) / 73;
+  const dy = (y - rock.y) / 65;
+  return dx * dx + dy * dy < 1;
+}
+function moveAnt(ant, dt) {
+  ant.age += dt;
+  const targetX = ant.home ? nest.x + 20 : food.x - 28;
+  const targetY = ant.home ? nest.y : food.y;
+  const desired = Math.atan2(targetY - ant.y, targetX - ant.x);
+
+  let follow = 0;
+  if (!ant.home) {
+    const a = getScent(ant.x + Math.cos(ant.angle + .55) * 18, ant.y + Math.sin(ant.angle + .55) * 18);
+    const b = getScent(ant.x + Math.cos(ant.angle - .55) * 18, ant.y + Math.sin(ant.angle - .55) * 18);
+    follow = (a - b) * 2.2;
+  }
+  let turn = Math.atan2(Math.sin(desired - ant.angle), Math.cos(desired - ant.angle));
+  ant.angle += Math.max(-.055, Math.min(.055, turn * .045 + follow + (Math.random() - .5) * .035));
+
+  const speed = 0.9 + Number(document.getElementById("speed").value) * .38;
+  const nx = ant.x + Math.cos(ant.angle) * speed * dt;
+  const ny = ant.y + Math.sin(ant.angle) * speed * dt;
+
+  if (nearRock(nx, ny)) {
+    ant.angle += (Math.random() > .5 ? 1 : -1) * .14;
+  } else {
+    ant.x = Math.max(12, Math.min(W - 12, nx));
+    ant.y = Math.max(12, Math.min(H - 12, ny));
+  }
+
+  if (ant.home) addScent(ant.x, ant.y, .012);
+  if (!ant.home && Math.hypot(ant.x - food.x, ant.y - food.y) < 48) {
+    ant.home = true;
+    ant.carrying = true;
+    ant.angle += Math.PI;
+  }
+  if (ant.home && Math.hypot(ant.x - nest.x, ant.y - nest.y) < 48) {
+    trips++;
+    ant.home = false;
+    ant.carrying = false;
+    ant.x = nest.x + 34;
+    ant.y = nest.y + (Math.random() - .5) * 42;
+    ant.angle = (Math.random() - .5) * .35;
+    updateStats();
+  }
+  if (ant.age > 1600) {
+    ant.x = nest.x + 35;
+    ant.y = nest.y + (Math.random() - .5) * 35;
+    ant.home = false;
+    ant.age = 0;
+  }
+}
+function drawImage(name, x, y, width, height, angle) {
+  const img = pictures[name];
+  if (!img || !img.complete || !img.naturalWidth) return;
+  ctx.save();
+  ctx.translate(x, y);
+  if (angle !== undefined) ctx.rotate(angle);
+  ctx.drawImage(img, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft ground marks
+  ctx.fillStyle = "#f4f0e7";
+  for (let i = 0; i < 35; i++) {
+    const x = (i * 137) % W;
+    const y = (i * 83) % H;
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Fading pheromone marks
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const value = scent[y * cols + x];
+      if (value > .025) {
+        ctx.fillStyle = "rgba(105, 133, 76, " + Math.min(.42, value * .55) + ")";
+        ctx.beginPath();
+        ctx.arc(x * gridSize + 5, y * gridSize + 5, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  drawImage("nest", nest.x, nest.y, 145, 145);
+  drawImage("food", food.x, food.y, 74, 74);
+  drawImage("rock", rock.x, rock.y, 155, 145);
+
+  ctx.fillStyle = "#77736a";
+  ctx.font = "15px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("NEST", nest.x, 335);
+  ctx.fillText("FOOD", food.x, 335);
+  ctx.fillText("ROCK", rock.x, 335);
+
+  for (const ant of ants) {
+    drawImage("ant", ant.x, ant.y, 31, 31, ant.angle);
+    if (ant.carrying) {
+      ctx.fillStyle = "#e84d38";
+      ctx.beginPath();
+      ctx.arc(ant.x + 8, ant.y - 7, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+function updateStats() {
+  document.getElementById("carrying").textContent = ants.filter(a => a.carrying).length;
+  document.getElementById("trips").textContent = trips;
+}
+function frame(time) {
+  const dt = Math.min(2, (time - (lastTime || time)) / 16.67);
+  lastTime = time;
+  if (running) {
+    for (let i = 0; i < scent.length; i++) scent[i] *= Math.pow(.997, dt);
+    spawnTimer += dt;
+    if (spawnTimer > 85 && ants.length < 24) {
+      makeAnt();
+      spawnTimer = 0;
+    }
+    for (const ant of ants) moveAnt(ant, dt);
+    updateStats();
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+document.getElementById("startBtn").addEventListener("click", () => {
+  running = !running;
+  document.getElementById("startBtn").textContent = running ? "Pause" : "Start";
+  document.getElementById("status").textContent = running ? "Running" : "Paused";
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  freshWorld();
+  running = true;
+  document.getElementById("startBtn").textContent = "Pause";
+  document.getElementById("status").textContent = "Running";
+});
+freshWorld();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

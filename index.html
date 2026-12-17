@@ -171,12 +171,14 @@ function addScent(x, y, amount) {
 function makePath(lane, returning) {
   if (returning) {
     return [
+      { x: rock.x + 65, y: rock.y },
       { x: 620, y: lane },
       { x: 320, y: lane },
       { x: nest.x + 30, y: nest.y }
     ];
   }
   return [
+    { x: rock.x - 65, y: rock.y },
     { x: 320, y: lane },
     { x: 620, y: lane },
     { x: food.x - 35, y: food.y }
@@ -192,7 +194,9 @@ function makeAnt() {
     state: "search",
     carrying: false,
     path: makePath(lane, false),
-    targetIndex: 0
+    targetIndex: 0,
+    struggleTimer: 0,
+    struggleCount: 0
   });
 }
 function freshWorld() {
@@ -204,6 +208,14 @@ function freshWorld() {
   updateStats();
 }
 function moveAnt(ant, dt) {
+  if (ant.struggleTimer > 0) {
+    ant.struggleTimer -= dt;
+    ant.angle = ant.state === "return" ? Math.PI : 0;
+    const wiggle = Math.sin(performance.now() / 45 + ant.x) * 1.8;
+    ant.x += (ant.state === "return" ? 0.35 : -0.35) * dt;
+    ant.y += wiggle * dt * 0.12;
+    return;
+  }
   const target = ant.path[ant.targetIndex];
   if (!target) return;
 
@@ -218,6 +230,11 @@ function moveAnt(ant, dt) {
   if (distance < speed * dt + 5) {
     ant.x = target.x;
     ant.y = target.y;
+    if (ant.targetIndex === 0 && ant.struggleCount < 3) {
+      ant.struggleCount++;
+      ant.struggleTimer = Math.max(14, 58 - ant.struggleCount * 12);
+      return;
+    }
     ant.targetIndex++;
     if (ant.targetIndex >= ant.path.length) {
       if (ant.state === "search") {
@@ -234,6 +251,7 @@ function moveAnt(ant, dt) {
         ant.lane = chooseLane();
         ant.path = makePath(ant.lane, false);
         ant.targetIndex = 0;
+        ant.struggleCount = 0;
         updateStats();
       }
     }
@@ -294,6 +312,13 @@ function draw() {
   ctx.fillText("ROCK", rock.x, 335);
 
   for (const ant of ants) {
+    if (ant.struggleTimer > 0) {
+      ctx.strokeStyle = "#d18a42";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ant.x, ant.y - 17, 7, 0.2, Math.PI * 1.8);
+      ctx.stroke();
+    }
     drawImage("ant", ant.x, ant.y, 31, 31, ant.angle);
     if (ant.carrying) {
       ctx.fillStyle = "#e84d38";
@@ -310,7 +335,11 @@ function updateStats() {
   document.getElementById("trips").textContent = trips;
   const title = document.getElementById("liveStep");
   const detail = document.getElementById("liveDetail");
-  if (carrying > 0) {
+  const struggling = ants.filter(ant => ant.struggleTimer > 0).length;
+  if (struggling > 0) {
+    title.textContent = "The ants are trying to get around the rock";
+    detail.textContent = struggling + " ants have reached the rock. They cannot walk through it, so they try different directions before following a path around the edge. This is the exploring part of the journey.";
+  } else if (carrying > 0) {
     title.textContent = "Some ants are bringing food home";
     detail.textContent = carrying + " ants are carrying food back to the nest. They leave pheromone along their way. " + searching + " ants are still looking for food.";
   } else {
